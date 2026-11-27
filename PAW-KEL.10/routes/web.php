@@ -1,58 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MenuController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RegisterController;
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
+use App\Http\Controllers\SupplierController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('menu.index');
+    return redirect()->route('suppliers.index');
 });
 
+// Akses langsung CRUD Data Supplier (tanpa login & tanpa role middleware)
+Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+Route::get('/suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
+Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->name('suppliers.show');
+Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
+Route::match(['put', 'patch'], '/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
 
-// Menu Routes (Everyone can view)
-Route::get('/menu', [MenuController::class, 'index'])
-    ->name('menu.index');
-
-// Admin Only Routes
-Route::middleware(['auth', 'admin'])->group(function () {
-
-    Route::get('/menu/create', [MenuController::class, 'create'])
-        ->name('menu.create');
-
-    Route::post('/menu', [MenuController::class, 'store'])
-        ->name('menu.store');
-
-    Route::get('/menu/{menu}/edit', [MenuController::class, 'edit'])
-        ->name('menu.edit');
-
-    Route::put('/menu/{menu}', [MenuController::class, 'update'])
-        ->name('menu.update');
-
-    Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])
-        ->name('menu.destroy');
-
+// Rute Auth (opsional jika suatu saat dibutuhkan kembali)
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('login.store');
 });
 
-// Authentication Routes
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
-
-Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.process');
-
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
-
-    // Registration Routes
-Route::get('/register', [RegisterController::class, 'showRegister'])
-    ->name('register');
-
-Route::post('/register', [RegisterController::class, 'register'])
-    ->name('register.process');
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+});
