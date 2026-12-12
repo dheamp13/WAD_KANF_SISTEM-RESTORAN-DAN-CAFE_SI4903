@@ -28,3 +28,8 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/meja', function () {
+    return \App\Models\Meja::all();
+});
